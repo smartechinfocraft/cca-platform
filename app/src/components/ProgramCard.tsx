@@ -19,7 +19,7 @@ import WeeklyBatchSelector from "./registration/WeeklyBatchSelector";
 import SavedStudentPicker from "./registration/SavedStudentPicker";
 import { calcWeeklyPrice, toWeeklyBatchSnapshots, formatWeekRangeLabel, fmt12, type WeeklyBatchRaw } from "../utils/weeklyBatch";
 import { getVisibleMonthOptions } from "../utils/monthOptions";
-import { splitAndSortScheduleItems } from "../utils/scheduleDisplay";
+import { filterWeekendScheduleItems, isWeekendCategory, splitAndSortScheduleItems } from "../utils/scheduleDisplay";
 import { formatDateOnly } from "../utils/dateOnly";
 import { setQuickRegisterVisibility } from "../utils/quickRegisterVisibility";
 
@@ -491,6 +491,21 @@ function buildDaySlotOptions(batch: QuickBatch): string[] {
 }
 
 function buildProgramAvailableDayOptions(program: ProgramCardProps["program"] & { batches?: QuickBatch[] }): string[] {
+  if (program.batchType === "WEEKLY") {
+    return Array.from(new Set((Array.isArray(program.weeklyBatches) ? program.weeklyBatches : [])
+      .filter((batch) => batch.isActive !== false)
+      .map((batch) => {
+        const dateLabel = batch.startDate && batch.endDate
+          ? formatWeekRangeLabel(batch)
+          : batch.label || "";
+        const time = batch.startTime && batch.endTime
+          ? `${fmt12(batch.startTime)} - ${fmt12(batch.endTime)}`
+          : "";
+        return [dateLabel, time, batch.groundAddress].filter(Boolean).join(" - ");
+      })
+      .filter(Boolean)));
+  }
+
   const fromBatches = Array.isArray(program.batches)
     ? program.batches.flatMap((batch) => buildDaySlotOptions(batch as QuickBatch))
     : [];
@@ -505,14 +520,10 @@ function buildProgramAvailableDayOptions(program: ProgramCardProps["program"] & 
       }).filter(Boolean)
     : [];
 
-  const fromWeeklyBatches = Array.isArray(program.weeklyBatches)
-    ? program.weeklyBatches.map((batch: any) => {
-        const time = batch.startTime && batch.endTime ? `${fmt12(batch.startTime)} - ${fmt12(batch.endTime)}` : "";
-        return [batch.label, time, batch.groundAddress].filter(Boolean).join(" - ");
-      }).filter(Boolean)
-    : [];
-
-  return sortDaySlotOptions(Array.from(new Set([...fromBatches, ...fromScheduleDays, ...fromWeeklyBatches])));
+  const combined = Array.from(new Set([...fromBatches, ...fromScheduleDays]));
+  return sortDaySlotOptions(
+    isWeekendCategory(program.category) ? filterWeekendScheduleItems(combined) : combined
+  );
 }
 
 function freqLabel(n: number): string {
@@ -1005,7 +1016,9 @@ function QuickRegisterDrawer({
                                   className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#A33B2B]"
                                 >
                                   <option value="">Select Day {selectedFreq > 1 ? index + 1 : ""}</option>
-                                  {buildDaySlotOptions(batch)
+                                  {(isWeekendCategory(fullProgram?.category)
+                                    ? filterWeekendScheduleItems(buildDaySlotOptions(batch))
+                                    : buildDaySlotOptions(batch))
                                     .filter((opt) => opt === daySlots[index] || !daySlots.some((slot, slotIndex) => slotIndex !== index && slot === opt))
                                     .map((opt, optionIndex) => <option key={optionIndex} value={opt}>{opt}</option>)}
                                 </select>

@@ -30,7 +30,7 @@ import SavedStudentPicker from "../registration/SavedStudentPicker";
 import { calcWeeklyPrice, toWeeklyBatchSnapshots, formatWeekRangeLabel, type WeeklyBatchRaw } from "../../utils/weeklyBatch";
 import { formatDateOnly } from "../../utils/dateOnly";
 import { getVisibleMonthOptions } from "../../utils/monthOptions";
-import { splitAndSortScheduleItems } from "../../utils/scheduleDisplay";
+import { filterWeekendScheduleItems, isWeekendCategory, splitAndSortScheduleItems } from "../../utils/scheduleDisplay";
 import {
   fetchChatPrograms,
   fetchChatProgramDetail,
@@ -451,7 +451,11 @@ function ChatbotRegistrationFlow({ onBack, onClose, pushMessage, initialProgramI
     goTo("days");
   };
 
-  const dayOptions = selectedBatch ? buildDaySlotOptions(selectedBatch) : [];
+  const dayOptions = selectedBatch
+    ? (isWeekendCategory(selectedProgram?.category)
+      ? filterWeekendScheduleItems(buildDaySlotOptions(selectedBatch))
+      : buildDaySlotOptions(selectedBatch))
+    : [];
   const allDaySlotsSelected = dayOptions.length === 0 || daySlots.every((s) => s !== null);
 
   // ── WEEKLY batchType: price = program basePrice × number of weeks picked ──

@@ -19,7 +19,7 @@ import SavedStudentPicker from "../components/registration/SavedStudentPicker";
 import WeeklyBatchSelector from "../components/registration/WeeklyBatchSelector";
 import { calcWeeklyPrice, toWeeklyBatchSnapshots, type WeeklyBatchRaw } from "../utils/weeklyBatch";
 import { getVisibleMonthOptions } from "../utils/monthOptions";
-import { splitAndSortScheduleItems } from "../utils/scheduleDisplay";
+import { filterWeekendScheduleItems, isWeekendCategory, splitAndSortScheduleItems } from "../utils/scheduleDisplay";
 import { formatDateOnly } from "../utils/dateOnly";
 import toast from "react-hot-toast";
 
@@ -145,7 +145,7 @@ function getDobError(value: string): string {
 }
 
 // ── Inline Registration Panel ─────────────────────────────────────────────────
-function InlineRegistration({ programId, batches, programTitle, programImage, basePrice, batchType, weeklyBatches }: {
+function InlineRegistration({ programId, batches, programTitle, programImage, basePrice, batchType, weeklyBatches, category }: {
   programId: string;
   batches: BatchRaw[];
   programTitle: string;
@@ -153,6 +153,7 @@ function InlineRegistration({ programId, batches, programTitle, programImage, ba
   basePrice?: number;
   batchType?: string;
   weeklyBatches?: WeeklyBatchRaw[];
+  category?: unknown;
 }) {
   const navigate = useNavigate();
   const { addItem } = useCart();
@@ -521,7 +522,9 @@ function InlineRegistration({ programId, batches, programTitle, programImage, ba
                               style={{ borderColor: daySlots[di] ? "#07c245" : "#e2e8f0" }}
                             >
                               <option value="">Select Day {selectedFreq > 1 ? di + 1 : ""}</option>
-                              {buildDaySlotOptions(batch)
+                              {(isWeekendCategory(category)
+                                ? filterWeekendScheduleItems(buildDaySlotOptions(batch))
+                                : buildDaySlotOptions(batch))
                                 .filter((opt) => opt === daySlots[di] || !daySlots.some((s, si) => si !== di && s === opt))
                                 .map((opt, oi) => <option key={oi} value={opt}>{opt}</option>)}
                             </select>
@@ -862,7 +865,7 @@ function ProgramDetails() {
                   </div>
                 </div>
                 <div className="pt-6">
-                  <InlineRegistration programId={p._id} batches={displayBatches} programTitle={p.title ?? ""} programImage={coverImage} basePrice={p.discountedPrice ?? p.basePrice} batchType={p.batchType} weeklyBatches={p.weeklyBatches} />
+                  <InlineRegistration programId={p._id} batches={displayBatches} programTitle={p.title ?? ""} programImage={coverImage} basePrice={p.discountedPrice ?? p.basePrice} batchType={p.batchType} weeklyBatches={p.weeklyBatches} category={p.category} />
                 </div>
               </div>
             </motion.div>

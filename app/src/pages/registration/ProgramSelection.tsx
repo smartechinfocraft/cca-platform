@@ -12,6 +12,7 @@ import WeeklyBatchSelector from "../../components/registration/WeeklyBatchSelect
 import { calcWeeklyPrice, toWeeklyBatchSnapshots, type WeeklyBatchRaw } from "../../utils/weeklyBatch";
 import { getVisibleMonthOptions } from "../../utils/monthOptions";
 import { formatDateOnly } from "../../utils/dateOnly";
+import { filterWeekendScheduleItems, isWeekendCategory } from "../../utils/scheduleDisplay";
 import toast from "react-hot-toast";
 
 // ─── DOB validator (same logic as StudentDetails) ─────────────────────────────
@@ -769,7 +770,9 @@ export default function ProgramSelection() {
                                 }}
                               >
                                 <option value="">{dayLabel}</option>
-                                {buildDaySlotOptions(batch)
+                                {(isWeekendCategory(program?.category)
+                                  ? filterWeekendScheduleItems(buildDaySlotOptions(batch))
+                                  : buildDaySlotOptions(batch))
                                   .filter(
                                     (opt) =>
                                       opt === daySlots[di] ||

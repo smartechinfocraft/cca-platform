@@ -37,3 +37,21 @@ export function splitAndSortScheduleItems(value?: string): string[] {
     .filter(Boolean);
   return sortScheduleItems(schedules);
 }
+
+export function isWeekendCategory(category?: unknown): boolean {
+  if (!category) return false;
+  if (typeof category === "string") return /\bweekend/i.test(category);
+  if (typeof category === "object") {
+    const value = category as { title?: unknown; slug?: unknown };
+    return [value.title, value.slug].some(
+      (part) => typeof part === "string" && /\bweekend/i.test(part)
+    );
+  }
+  return false;
+}
+
+export function filterWeekendScheduleItems(schedules: string[]): string[] {
+  return schedules.filter((schedule) =>
+    /^\s*(SAT|SATURDAY|SUN|SUNDAY)\b/i.test(schedule)
+  );
+}
