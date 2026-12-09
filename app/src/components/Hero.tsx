@@ -143,6 +143,20 @@ export default function Hero() {
                Winter 2026-27 Indoor Programs
                 </button>
 
+              <button
+                onClick={() => navigate("/programs?category=6a2fbdc888797c78ed257f38")}
+                className="border border-[var(--cca-red)]/40 bg-white/70 px-6 py-3 rounded-full font-semibold text-sm text-[var(--cca-red)] transition-all hover:scale-105 hover:border-[var(--cca-red)] hover:bg-white"
+              >
+                Indoor Week Long Camp (3 hrs/day)
+              </button>
+
+              <button
+                onClick={() => navigate("/programs?category=6ae0a76e3436f02c2dbc3d54")}
+                className="border border-[var(--cca-red)]/40 bg-white/70 px-6 py-3 rounded-full font-semibold text-sm text-[var(--cca-red)] transition-all hover:scale-105 hover:border-[var(--cca-red)] hover:bg-white"
+              >
+                Indoor Week End Camp (4 hrs/day)
+              </button>
+
               {/*  <button
                   onClick={() => window.open("#")}
                   className="border-2 px-8 py-3.5 rounded-full font-semibold text-sm transition-all hover:scale-105"
